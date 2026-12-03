@@ -2,6 +2,7 @@ package kh.edu.istad.springrestapi.controller;
 
 import kh.edu.istad.springrestapi.dto.UserCreateRequest;
 import kh.edu.istad.springrestapi.dto.UserResponse;
+import kh.edu.istad.springrestapi.dto.UserUpdateRequest;
 import kh.edu.istad.springrestapi.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -10,6 +11,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -25,6 +27,14 @@ import java.util.UUID;
 public class UserController {
 
     private final UserService userService;
+
+    @PutMapping("/{id}")
+    public UserResponse updateById(
+            @PathVariable UUID id,
+            @RequestBody UserUpdateRequest userUpdateRequest
+    ) {
+        return userService.updateById(id, userUpdateRequest);
+    }
 
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping
@@ -53,6 +63,6 @@ public class UserController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @DeleteMapping("/{id}")
     public void delete(@PathVariable UUID id) {
-        userService.delete(id);
+        userService.deleteById(id);
     }
 }

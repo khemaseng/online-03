@@ -1,4 +1,8 @@
 package kh.edu.istad.springrestapi.dto;
 
-public class UserUpdateRequest {
+public record UserUpdateRequest(
+        String username,
+        String email,
+        Boolean isActive
+) {
 }

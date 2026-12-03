@@ -1,8 +1,8 @@
-
 package kh.edu.istad.springrestapi.service.impl;
 
 import kh.edu.istad.springrestapi.dto.UserCreateRequest;
 import kh.edu.istad.springrestapi.dto.UserResponse;
+import kh.edu.istad.springrestapi.dto.UserUpdateRequest;
 import kh.edu.istad.springrestapi.mapper.UserMapper;
 import kh.edu.istad.springrestapi.model.User;
 import kh.edu.istad.springrestapi.repository.UserRepository;
@@ -30,7 +30,34 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public UserResponse updateById(UUID id, UserUpdateRequest userUpdateRequest) {
+        if (userUpdateRequest == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Request body is required");
+        }
+
+        User updateUser = userRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "User not found"));
+
+        if (userUpdateRequest.username() != null && !userUpdateRequest.username().isBlank()) {
+            updateUser.setUsername(userUpdateRequest.username().trim());
+        }
+        if (userUpdateRequest.email() != null && !userUpdateRequest.email().isBlank()) {
+            updateUser.setEmail(userUpdateRequest.email().trim());
+        }
+        if (userUpdateRequest.isActive() != null) {
+            updateUser.setIsActive(userUpdateRequest.isActive());
+        }
+
+        User updatedUser = userRepository.save(updateUser);
+        return userMapper.mapUserToUserResponse(updatedUser);
+    }
+
+    @Override
     public UserResponse create(UserCreateRequest userCreateRequest) {
+        if (userCreateRequest == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Request body is required");
+        }
         if (userCreateRequest.username() == null || userCreateRequest.username().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Username is required");
         }
@@ -38,8 +65,20 @@ public class UserServiceImpl implements UserService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Password is required");
         }
 
+        String cleanUsername = userCreateRequest.username().trim();
+
+        userRepository.findByUsername(cleanUsername)
+                .ifPresent(existingUser -> {
+                    throw new ResponseStatusException(
+                            HttpStatus.CONFLICT, "Username already exists");
+                });
+
         User user = userMapper.mapUserCreateRequestToUser(userCreateRequest);
+        user.setUsername(cleanUsername);
         user.setIsActive(true);
+        if (user.getEmail() == null || user.getEmail().isBlank()) {
+            user.setEmail(cleanUsername + "@example.com");
+        }
 
         User savedUser = userRepository.save(user);
         return toUserResponse(savedUser);
@@ -49,7 +88,7 @@ public class UserServiceImpl implements UserService {
     public List<UserResponse> getAll() {
         return userRepository.findAll()
                 .stream()
-                .map(this::toUserResponse)
+                .map(userMapper::mapUserToUserResponse)
                 .toList();
     }
 
@@ -62,18 +101,17 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserResponse getById(UUID id) {
-        User user = userRepository.findById(id)
+        return userRepository.findById(id)
+                .map(userMapper::mapUserToUserResponse)
                 .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "User not found: " + id));
-        return toUserResponse(user);
+                        HttpStatus.NOT_FOUND, "User not found"));
     }
 
     @Override
-    public void delete(UUID id) {
-        if (!userRepository.existsById(id)) {
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND, "User not found: " + id);
-        }
-        userRepository.deleteById(id);
+    public void deleteById(UUID id) {
+        User deleteUser = userRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "User not found"));
+        userRepository.delete(deleteUser);
     }
 }
