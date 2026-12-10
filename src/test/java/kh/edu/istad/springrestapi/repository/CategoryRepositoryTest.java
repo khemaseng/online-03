@@ -16,7 +16,7 @@ public class CategoryRepositoryTest {
 
     @Test
     void testFilterCategories() {
-        String name = "nic";
+        String name = "nics";
         Sort sort = Sort.by(Sort.Direction.ASC, "id", "name");
 
         List<Category> categories = categoryRepository.filterCategories(name, sort);
