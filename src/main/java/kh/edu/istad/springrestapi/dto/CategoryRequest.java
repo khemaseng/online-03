@@ -1,6 +1,6 @@
 package kh.edu.istad.springrestapi.dto;
 
-public record CategoryCreateRequest(
+public record CategoryRequest(
         String name,
         String icon
 ) {

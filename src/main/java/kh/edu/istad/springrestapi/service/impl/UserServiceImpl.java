@@ -55,22 +55,19 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserResponse create(UserCreateRequest userCreateRequest) {
-        // validate username
         if (userCreateRequest == null || userCreateRequest.username() == null || userCreateRequest.username().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Username is required");
         }
         String cleanUsername = userCreateRequest.username().trim();
-        userRepository.findByUsername(cleanUsername)
-                .ifPresent(existingUser -> {
-                    throw new ResponseStatusException(HttpStatus.CONFLICT, "Username already exists");
-                });
 
-        // validate password
+        if (userRepository.checkUsername(cleanUsername)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Username already exists");
+        }
+
         if (userCreateRequest.password() == null || userCreateRequest.password().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Password is required");
         }
 
-        // transfer or map dto to entity
         User user = userMapper.mapUserCreateRequestToUser(userCreateRequest);
         user.setUsername(cleanUsername);
         user.setIsActive(true);
@@ -78,10 +75,7 @@ public class UserServiceImpl implements UserService {
             user.setEmail(cleanUsername + "@example.com");
         }
 
-        // save into database
         User savedUser = userRepository.save(user);
-
-        // response as DTO
         return userMapper.mapUserToUserResponse(savedUser);
     }
 

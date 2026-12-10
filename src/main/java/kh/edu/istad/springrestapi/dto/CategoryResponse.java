@@ -1,4 +1,8 @@
 package kh.edu.istad.springrestapi.dto;
 
-public class CategoryResponse {
+public record CategoryResponse(
+        Integer id,
+        String name,
+        String icon
+) {
 }

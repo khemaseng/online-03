@@ -1,4 +1,7 @@
 package kh.edu.istad.springrestapi.dto;
 
-public class CategoryUpdateRequest {
+public record CategoryUpdateRequest(
+        String name,
+        String icon
+) {
 }

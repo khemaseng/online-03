@@ -16,14 +16,12 @@ public class CategoryRepositoryTest {
 
     @Test
     void testFilterCategories() {
-        String name = "ic";
-        Sort sort = Sort.by(Sort.Direction.ASC, "name");
-        // For descending sort like in the later demo:
-        // Sort sort = Sort.by(Sort.Direction.DESC, "id", "name");
+        String name = "nic";
+        Sort sort = Sort.by(Sort.Direction.ASC, "id", "name");
 
         List<Category> categories = categoryRepository.filterCategories(name, sort);
         categories.forEach(category ->
-                System.out.println("Category found: " + category.getId() + " - " + category.getName())
+                System.out.println("Category Found: " + category.getId() + " - " + category.getName())
         );
     }
 }
