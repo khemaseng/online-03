@@ -15,10 +15,12 @@ public class ProductRepositoryTest {
 
     @Test
     void testFindAvailableProducts() {
-        List<Product> products = productRepository.findAvailableProducts(true, 10);
+        List<Product> products = productRepository.findAvailableProducts(
+                true, 10);
 
         products.forEach(product ->
-                System.out.println("Product found: " + product.getId() + " - " + product.getName())
+                System.out.println("Product found: " + product.getId() +
+                        " - " + product.getName())
         );
     }
 }

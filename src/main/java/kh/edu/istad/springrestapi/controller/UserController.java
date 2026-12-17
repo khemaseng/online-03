@@ -1,5 +1,6 @@
 package kh.edu.istad.springrestapi.controller;
 
+import jakarta.validation.Valid;
 import kh.edu.istad.springrestapi.dto.UserCreateRequest;
 import kh.edu.istad.springrestapi.dto.UserResponse;
 import kh.edu.istad.springrestapi.dto.UserUpdateRequest;
@@ -31,14 +32,14 @@ public class UserController {
     @PutMapping("/{id}")
     public UserResponse updateById(
             @PathVariable UUID id,
-            @RequestBody UserUpdateRequest userUpdateRequest
+            @Valid @RequestBody UserUpdateRequest userUpdateRequest
     ) {
         return userService.updateById(id, userUpdateRequest);
     }
 
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping
-    public UserResponse create(@RequestBody UserCreateRequest userCreateRequest) {
+    public UserResponse create(@Valid @RequestBody UserCreateRequest userCreateRequest) {
         return userService.create(userCreateRequest);
     }
 
